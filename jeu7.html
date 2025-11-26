@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labyrinthe IPSSI</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+  color: white;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 2.5em;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px #00aaff;
+  margin-bottom: 5px;
+}
+
+#level, #timer {
+  color: #00c3ff;
+  font-size: 1.2em;
+  margin: 2px 0;
+}
+
+/* Boutons */
+#buttons {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+button {
+  background: linear-gradient(90deg, #007bff, #00c3ff);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: linear-gradient(90deg, #00c3ff, #007bff);
+  box-shadow: 0 0 15px #00aaff;
+  transform: translateY(-3px);
+}
+
+/* Zone de jeu */
+#gameContainer {
+  display: grid;
+  background: rgba(15, 25, 50, 0.7);
+  border: 2px solid #00aaff;
+  border-radius: 15px;
+  padding: 5px;
+  box-shadow: 0 0 25px rgba(0, 170, 255, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+/* Cellules */
+.cell {
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+}
+
+.wall { background: #3333ff; }  /* glow bleu pour murs */
+.path { background: rgba(255,255,255,0.1); }
+.player { background: #ff5252; box-shadow: 0 0 10px #ff5252; border-radius: 4px;}
+.exit { background: #00ff88; box-shadow: 0 0 10px #00ff88; border-radius: 4px;}
+
+/* Responsive */
+@media (max-width: 500px){
+  #gameContainer {
+    width: 90%;
+  }
+  .cell {
+    width: 20px;
+    height: 20px;
+  }
+  h1 {
+    font-size: 2em;
+  }
+}
+</style>
+</head>
+<body>
+
+<h1>Labyrinthe IPSSI</h1>
+<p id="level">Niveau : 1</p>
+<p id="timer">Temps : 0 s</p>
+
+<div id="buttons">
+  <button id="startBtn">🎮 Jouer</button>
+  <button id="homeBtn">🏠 Accueil</button>
+</div>
+
+<div id="gameContainer"></div>
+
+<script>
+const container = document.getElementById("gameContainer");
+const startBtn = document.getElementById("startBtn");
+const homeBtn = document.getElementById("homeBtn");
+const timerEl = document.getElementById("timer");
+const levelEl = document.getElementById("level");
+
+let rows, cols, maze, playerPos, exitPos;
+let interval, time;
+let gameStarted = false;
+let currentLevel = 1;
+
+// Générer labyrinthe DFS
+function generateMaze(r, c) {
+    rows = r;
+    cols = c;
+    maze = Array.from({length: rows}, ()=>Array(cols).fill(1));
+
+    const stack = [];
+    const visited = Array.from({length: rows}, ()=>Array(cols).fill(false));
+
+    function inBounds(x,y){ return x>0 && x<cols-1 && y>0 && y<rows-1; }
+
+    let startX=1, startY=1;
+    maze[startY][startX]=0;
+    visited[startY][startX]=true;
+    stack.push({x:startX,y:startY});
+    const dirs = [[0,-2],[0,2],[-2,0],[2,0]];
+
+    while(stack.length>0){
+        const current = stack[stack.length-1];
+        let neighbors = [];
+        for(const [dx,dy] of dirs){
+            const nx = current.x+dx;
+            const ny = current.y+dy;
+            if(inBounds(nx,ny) && !visited[ny][nx]) neighbors.push({x:nx,y:ny,dx,dy});
+        }
+        if(neighbors.length>0){
+            const next = neighbors[Math.floor(Math.random()*neighbors.length)];
+            maze[next.y][next.x] = 0;
+            maze[current.y + next.dy/2][current.x + next.dx/2] = 0;
+            visited[next.y][next.x] = true;
+            stack.push({x:next.x,y:next.y});
+        } else stack.pop();
+    }
+
+    playerPos = {x:1, y:1};
+    exitPos = {x:cols-2, y:rows-2};
+}
+
+// Dessiner labyrinthe
+function drawMaze(){
+    container.innerHTML = "";
+    container.style.gridTemplateColumns = `repeat(${cols},30px)`;
+    container.style.gridTemplateRows = `repeat(${rows},30px)`;
+    for(let y=0;y<rows;y++){
+        for(let x=0;x<cols;x++){
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            if(maze[y][x]===1) cell.classList.add("wall");
+            else cell.classList.add("path");
+            if(playerPos.x===x && playerPos.y===y) cell.classList.add("player");
+            if(exitPos.x===x && exitPos.y===y) cell.classList.add("exit");
+            container.appendChild(cell);
+        }
+    }
+}
+
+// Déplacement joueur
+function movePlayer(dx,dy){
+    const nx = playerPos.x + dx;
+    const ny = playerPos.y + dy;
+    if(nx>=0 && nx<cols && ny>=0 && ny<rows && maze[ny][nx]===0){
+        playerPos.x = nx;
+        playerPos.y = ny;
+        drawMaze();
+        checkExit();
+    }
+}
+
+// Vérifier sortie
+function checkExit(){
+    if(playerPos.x===exitPos.x && playerPos.y===exitPos.y){
+        clearInterval(interval);
+        gameStarted=false;
+        alert(`🎉 Niveau ${currentLevel} terminé en ${time} s !`);
+        currentLevel++;
+        startLevel(currentLevel);
+    }
+}
+
+// Timer
+function startTimer(){
+    time=0;
+    timerEl.textContent=`Temps : ${time} s`;
+    interval = setInterval(()=>{
+        time++;
+        timerEl.textContent=`Temps : ${time} s`;
+    },1000);
+}
+
+// Commencer niveau
+function startLevel(level){
+    const size = 9 + level*2;
+    levelEl.textContent=`Niveau : ${level}`;
+    generateMaze(size,size);
+    drawMaze();
+    if(interval) clearInterval(interval);
+    startTimer();
+    gameStarted = true;
+}
+
+// Boutons
+startBtn.addEventListener("click", ()=>{
+    currentLevel=1;
+    startLevel(currentLevel);
+});
+
+homeBtn.addEventListener("click", ()=>{
+    window.location.href = "accueil.html" // lien accueil
+});
+
+// Contrôles clavier
+document.addEventListener("keydown",(e)=>{
+    if(!gameStarted) return;
+    switch(e.key){
+        case "ArrowUp": movePlayer(0,-1); break;
+        case "ArrowDown": movePlayer(0,1); break;
+        case "ArrowLeft": movePlayer(-1,0); break;
+        case "ArrowRight": movePlayer(1,0); break;
+    }
+});
+</script>
+
+</body>
+</html>
+ 

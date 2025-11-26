@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puissance 4 - Coloré</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      display:flex; justify-content:center; align-items:center;
+      min-height:100vh;
+      background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #fff;
+    }
+    .interface {
+      display:flex; flex-direction:column; align-items:center;
+      background: rgba(15,25,50,0.8);
+      padding:25px 50px; border-radius:25px;
+      box-shadow:0 0 30px rgba(0,170,255,0.4);
+      width: 90%;
+      max-width: 600px;
+    }
+    h1 {
+      margin-bottom:30px;
+      font-size:2rem;
+      color:#00c3ff;
+      text-shadow: 0 0 10px #00aaff;
+    }
+    .joueurs {
+      display:flex; justify-content:space-between; width:50%; margin-bottom:20px;
+    }
+    .joueur { display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .joueur span { font-weight:bold; font-size:16px; }
+    .joueur .jeton { width:50px; height:50px; border-radius:50%; background-color:gray; transition: transform 0.3s, box-shadow 0.3s; }
+    .joueur-tour .jeton { box-shadow:0 0 20px #00c3ff; transform:scale(1.2); }
+
+    .grille {
+      display:flex; flex-direction:column; gap:10px;
+      background: linear-gradient(to bottom, #182da7, #081830);
+      padding:15px; border-radius:15px;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+    }
+    .ligne { display:flex; gap:10px; }
+    .case {
+      width:60px; height:60px; border-radius:50%;
+      background-color:#0f1a40; border:2px solid #00aaff;
+      cursor:pointer; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .case:hover { transform:scale(1.1); box-shadow:0 0 15px #00c3ff; }
+    .case.red { background: radial-gradient(circle at 30% 30%, #ff595e, #b30000); }
+    .case.yellow { background: radial-gradient(circle at 30% 30%, #ffff66, #ffcc00); }
+
+    .buttons {
+      margin-top:20px; display:flex; gap:15px;
+    }
+    .btn {
+      padding:10px 20px;
+      font-size:1rem;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-weight:bold;
+      color:#fff;
+      transition: all 0.3s ease;
+    }
+    .btn-replay { background: linear-gradient(90deg,#f9c74f,#f9844a,#f94144); box-shadow:0 0 15px rgba(249,199,79,0.5); }
+    .btn-replay:hover { transform:scale(1.05); box-shadow:0 0 25px rgba(249,199,79,0.8); }
+
+    .btn-home { background: linear-gradient(90deg,#42e2b8,#00c3ff,#007bff); box-shadow:0 0 15px rgba(0,195,255,0.5); }
+    .btn-home:hover { transform:scale(1.05); box-shadow:0 0 25px rgba(0,195,255,0.8); }
+
+    @media (max-width:700px){
+      .case{
+        height: 50px;
+        width: 50px;
+      }
+
+      .joueurs{
+        width: 60%;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="interface">
+    <h1>🎮 Puissance 4 🎮</h1>
+    <div class="joueurs">
+      <div class="joueur joueur-gauche"><div class="jeton"></div><span>Joueur</span></div>
+      <div class="joueur joueur-droite"><div class="jeton"></div><span>Ordinateur</span></div>
+    </div>
+    <div class="grille"></div>
+    <div class="buttons">
+      <button class="btn btn-replay">🎮 Rejouer</button>
+      <button class="btn btn-home">🏠 Retour à l'accueil</button>
+    </div>
+  </div>
+
+  <script>
+  const LIGNES = 6, COLONNES = 7;
+  let currentPlayer = "joueur";
+  const board = Array.from({ length: LIGNES }, () => Array(COLONNES).fill(null));
+
+  const grille = document.querySelector(".grille");
+  const joueurGauche = document.querySelector(".joueur-gauche");
+  const joueurDroite = document.querySelector(".joueur-droite");
+  const replayBtn = document.querySelector(".btn-replay");
+  const homeBtn = document.querySelector(".btn-home");
+
+  // 🟢 AJOUT : demande du pseudo au chargement et remplacement du texte "Joueur"
+  let playerName = prompt("Entre ton nom de joueur :");
+  if (!playerName || playerName.trim() === "") playerName = "Joueur";
+  const joueurGaucheSpan = joueurGauche.querySelector("span");
+  joueurGaucheSpan.textContent = playerName;
+
+  // Création de la grille
+  for (let r = 0; r < LIGNES; r++) {
+    const ligne = document.createElement("div");
+    ligne.classList.add("ligne");
+    for (let c = 0; c < COLONNES; c++) {
+      const cell = document.createElement("div");
+      cell.classList.add("case");
+      cell.dataset.row = r;
+      cell.dataset.col = c;
+      ligne.appendChild(cell);
+
+      cell.addEventListener("click", () => {
+        if (currentPlayer !== "joueur") return;
+        jouerCol(c);
+      });
+    }
+    grille.appendChild(ligne);
+  }
+
+  function updateJoueurTour() {
+    joueurGauche.classList.toggle("joueur-tour", currentPlayer === "joueur");
+    joueurDroite.classList.toggle("joueur-tour", currentPlayer === "ordi");
+  }
+
+  function jouerCol(col) {
+    for (let r = LIGNES - 1; r >= 0; r--) {
+      if (!board[r][col]) {
+        board[r][col] = currentPlayer;
+        const cell = document.querySelector(`.case[data-row="${r}"][data-col="${col}"]`);
+        cell.classList.add(currentPlayer === "joueur" ? "red" : "yellow");
+
+        if (checkVictory(r, col)) return finPartie(currentPlayer);
+
+        currentPlayer = currentPlayer === "joueur" ? "ordi" : "joueur";
+        updateJoueurTour();
+
+        if (currentPlayer === "ordi") setTimeout(jouerOrdi, 400);
+        break;
+      }
+    }
+  }
+
+  function jouerOrdi() {
+    let col;
+    do { col = Math.floor(Math.random() * COLONNES); } while (board[0][col] !== null);
+    jouerCol(col);
+  }
+
+  function checkVictory(r, c) {
+    const p = board[r][c];
+    const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+    for (let [dx, dy] of dirs) {
+      let count = 1;
+      for (let i = 1; i < 4; i++) {
+        let x = r + dx*i, y = c + dy*i;
+        if (x>=0 && x<LIGNES && y>=0 && y<COLONNES && board[x][y]===p) count++;
+        else break;
+      }
+      for (let i = 1; i < 4; i++) {
+        let x = r - dx*i, y = c - dy*i;
+        if (x>=0 && x<LIGNES && y>=0 && y<COLONNES && board[x][y]===p) count++;
+        else break;
+      }
+      if (count >= 4) return true;
+    }
+    return false;
+  }
+
+  function finPartie(winner) {
+    // 🟢 AJOUT : utilisation du pseudo dans l'alerte
+    if (winner === "joueur") {
+      alert(`${playerName} a gagné !`);
+    } else {
+      alert("L'ordinateur a gagné !");
+    }
+    document.querySelectorAll(".case").forEach(c => c.style.pointerEvents="none");
+  }
+
+  replayBtn.addEventListener("click", () => {
+    board.forEach((row,r) => row.forEach((_,c)=>board[r][c]=null));
+    document.querySelectorAll(".case").forEach(c=>c.classList.remove("red","yellow"));
+    currentPlayer="joueur";
+    updateJoueurTour();
+    document.querySelectorAll(".case").forEach(c=>c.style.pointerEvents="auto");
+  });
+
+  homeBtn.addEventListener("click", () => {
+    window.location.href = "accueil.html" // Remplace par le chemin de ta page d'accueil
+  });
+
+  updateJoueurTour();
+</script>
+
+</body>
+</html>

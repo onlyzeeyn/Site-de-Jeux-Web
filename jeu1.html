@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pierre Papier Ciseaux - Coloré</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .game-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      width: 90%;
+      max-width: 1200px;
+      height: 80%;
+      align-items: start;
+      text-align: center;
+      padding: 25px 100px;
+      border-radius: 25px;
+      background: rgba(15,25,50,0.8);
+      box-shadow: 0 0 30px rgba(0,170,255,0.4);
+    }
+
+    .title {
+      grid-column: 2;
+      font-size: 2.2rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #00c3ff;
+      text-shadow: 0 0 10px #00aaff;
+    }
+
+    .scoreboard {
+      grid-column: 2;
+      font-size: 1.3rem;
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid #00c3ff;
+      color: #00c3ff;
+      margin-bottom: 20px;
+    }
+
+    .player-section { grid-column: 1; align-items: flex-start; }
+    .computer-section { grid-column: 3; align-items: flex-end; }
+
+    .name-label {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .player-section .name-label { color: #42e2b8; }
+    .computer-section .name-label { color: #ff6ec7; }
+
+    .choices {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .choice {
+      width: 80px;
+      height: 80px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #fff;
+    }
+
+    .choice[data-choice="pierre"] { background: #ff595e; }
+    .choice[data-choice="papier"] { background: #1982c4; }
+    .choice[data-choice="ciseaux"] { background: #6a4c93; }
+
+    .choice:hover {
+      transform: scale(1.2) rotate(-10deg);
+      box-shadow: 0 0 15px rgba(255,255,255,0.7);
+    }
+
+    .middle-area {
+      grid-column: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 250px;
+      position: relative;
+    }
+
+    .play-area {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 3rem;
+      position: absolute;
+      transition: all 0.5s ease;
+      color: #fff;
+      background: rgba(0,0,0,0.2);
+      border: 3px solid #fff;
+    }
+
+    #playerPlay { left: 0; }
+    #computerPlay { right: 0; }
+
+    .result {
+      grid-column: 2;
+      font-size: 1.8rem;
+      margin-top: 20px;
+      min-height: 40px;
+    }
+
+    .buttons {
+      grid-column: 2;
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    .btn-replay { background: linear-gradient(90deg,#f9c74f,#f9844a,#f94144); box-shadow:0 0 15px rgba(249,199,79,0.5); }
+    .btn-replay:hover { transform: scale(1.05); box-shadow:0 0 25px rgba(249,199,79,0.8); }
+
+    .btn-home { background: linear-gradient(90deg,#42e2b8,#00c3ff,#007bff); box-shadow:0 0 15px rgba(0,195,255,0.5); }
+    .btn-home:hover { transform: scale(1.05); box-shadow:0 0 25px rgba(0,195,255,0.8); }
+
+    .win { background-color: #42e2b8 !important; box-shadow: 0 0 20px #42e2b8; }
+    .lose { background-color: #ff595e !important; box-shadow: 0 0 20px #ff595e; }
+    .disabled { pointer-events: none; opacity: 0.5; }
+
+    /* ✅ Responsive pour petits écrans */
+@media (max-width: 1000px) {
+  .game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: auto;
+    padding: 50px;
+    gap: 15px;
+  }
+
+  .title {
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .scoreboard {
+    font-size: 1.2rem;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .player-section, .computer-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .choices {
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .choice {
+    width: 60px;
+    height: 60px;
+    font-size: 2rem;
+  }
+
+  .middle-area {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    height: 150px;
+  }
+
+  .play-area {
+    width: 100px;
+    height: 100px;
+    font-size: 2rem;
+  }
+
+  .buttons {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .btn {
+    width: 80%;
+    font-size: 1.2rem;
+    padding: 8px 0;
+  }
+
+  .result {
+    font-size: 1.2rem;
+    text-align: center;
+    min-height: 40px;
+  }
+}
+
+
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="title">🎮 Pierre • Papier • Ciseaux 🎮</div>
+    <div class="scoreboard">Joueur : <span id="playerScore">0</span> — Ordinateur : <span id="computerScore">0</span></div>
+
+    <div class="player-section">
+      <div class="name-label">Vous</div>
+      <div class="choices" id="playerChoices">
+        <div class="choice" data-choice="pierre">🪨</div>
+        <div class="choice" data-choice="papier">📄</div>
+        <div class="choice" data-choice="ciseaux">✂️</div>
+      </div>
+    </div>
+
+    <div class="middle-area">
+      <div class="play-area" id="playerPlay"></div>
+      <div class="play-area" id="computerPlay"></div>
+    </div>
+
+    <div class="computer-section">
+      <div class="name-label">Ordinateur</div>
+      <div class="choices" id="computerChoices">
+        <div class="choice">🪨</div>
+        <div class="choice">📄</div>
+        <div class="choice">✂️</div>
+      </div>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <div class="buttons">
+      <button class="btn btn-replay" id="replayBtn">🎮 Rejouer</button>
+      <button class="btn btn-home" id="homeBtn">🏠 Retour à l'accueil</button>
+    </div>
+  </div>
+
+  <script>
+  const playerChoices = document.querySelectorAll('#playerChoices .choice');
+  const playerPlay = document.getElementById('playerPlay');
+  const computerPlay = document.getElementById('computerPlay');
+  const resultDisplay = document.getElementById('result');
+  const playerScoreDisplay = document.getElementById('playerScore');
+  const computerScoreDisplay = document.getElementById('computerScore');
+  const replayBtn = document.getElementById('replayBtn');
+  const homeBtn = document.getElementById('homeBtn');
+  const playerChoicesContainer = document.getElementById('playerChoices');
+
+  let playerScore = 0;
+  let computerScore = 0;
+  let canPlay = true;
+
+  const icons = { pierre: '🪨', papier: '📄', ciseaux: '✂️' };
+  const moves = ['pierre','papier','ciseaux'];
+
+  // 🟢 Demande du nom du joueur
+  let playerName = prompt("Entre ton nom de joueur :");
+  if (!playerName || playerName.trim() === "") playerName = "Joueur";
+
+  // 🟢 On remplace "Joueur" par le nom dans la scoreboard
+  const scoreboard = document.querySelector('.scoreboard');
+  scoreboard.innerHTML = `${playerName} : <span id="playerScore">0</span> — Ordinateur : <span id="computerScore">0</span>`;
+
+  // 🟢 On re-sélectionne les éléments après modification du HTML
+  const playerScoreElement = document.getElementById('playerScore');
+  const computerScoreElement = document.getElementById('computerScore');
+
+  playerChoices.forEach(choice => {
+    choice.addEventListener('click', () => {
+      if (canPlay) playRound(choice.dataset.choice);
+    });
+  });
+
+  function playRound(playerMove) {
+    canPlay = false;
+    playerChoicesContainer.classList.add('disabled');
+
+    playerPlay.textContent = icons[playerMove];
+    playerPlay.className = 'play-area';
+    const computerMove = moves[Math.floor(Math.random() * 3)];
+    computerPlay.textContent = icons[computerMove];
+    computerPlay.className = 'play-area';
+
+    const result = determineWinner(playerMove, computerMove);
+    if (result === 'gagne') {
+      playerPlay.classList.add('win');
+      computerPlay.classList.add('lose');
+    } else if (result === 'perdu') {
+      playerPlay.classList.add('lose');
+      computerPlay.classList.add('win');
+    }
+
+    displayResult(result, playerMove, computerMove);
+  }
+
+  function determineWinner(player, computer) {
+    if (player === computer) return 'nul';
+    if (
+      (player === 'pierre' && computer === 'ciseaux') ||
+      (player === 'papier' && computer === 'pierre') ||
+      (player === 'ciseaux' && computer === 'papier')
+    )
+      return 'gagne';
+    return 'perdu';
+  }
+
+  function displayResult(result, player, computer) {
+    if (result === 'gagne') {
+      resultDisplay.textContent = `Vous avez gagné ! ${player} bat ${computer}`;
+      playerScore++;
+    } else if (result === 'perdu') {
+      resultDisplay.textContent = `Vous avez perdu ! ${computer} bat ${player}`;
+      computerScore++;
+    } else {
+      resultDisplay.textContent = `Nul ! Vous avez tous les deux choisi ${player}`;
+    }
+    playerScoreElement.textContent = playerScore;
+    computerScoreElement.textContent = computerScore;
+  }
+
+  replayBtn.addEventListener("click", () => {
+    playerPlay.textContent = "";
+    computerPlay.textContent = "";
+    playerPlay.className = "play-area";
+    computerPlay.className = "play-area";
+    resultDisplay.textContent = "";
+    canPlay = true;
+    playerChoicesContainer.classList.remove("disabled");
+  });
+
+  homeBtn.addEventListener("click", () => {
+    window.location.href = "accueil.html"; // mettre le chemin de ton accueil
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dodge Game</title>
+
+<style>
+/* === STYLE GLOBAL === */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+h1 {
+  font-size: 2.5em;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px #00aaff;
+  margin-top: 30px;
+  margin-bottom: 10px;
+}
+
+#score {
+  font-size: 1.2em;
+  color: #00c3ff;
+  margin-bottom: 15px;
+}
+
+/* === ZONE DE JEU === */
+#gameArea {
+  position: relative;
+  width: 400px;
+  height: 500px;
+  background: rgba(15, 25, 50, 0.8);
+  border: 2px solid #00aaff;
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(0, 170, 255, 0.3);
+  overflow: hidden;
+}
+
+/* === JOUEUR === */
+#player {
+  position: absolute;
+  bottom: 10px;
+  left: 180px;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #00c3ff, #007bff);
+  border-radius: 10px;
+  box-shadow: 0 0 10px #00aaff;
+  transition: 0.1s;
+}
+
+/* === OBSTACLES === */
+.obstacle {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #ff004c, #ff5252);
+  border-radius: 8px;
+  box-shadow: 0 0 10px #ff0033;
+}
+
+/* === BOUTON === */
+#buttons {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        background-color: #0056b3;
+    }
+
+/* === RESPONSIVE === */
+@media (max-width: 500px) {
+  #gameArea {
+    width: 90%;
+    height: 450px;
+  }
+  h1 {
+    font-size: 2em;
+  }
+}
+</style>
+</head>
+
+<body>
+<h1>🌀 Dodge Game 🌀</h1>
+<p id="score">Temps survécu : 0 s</p>
+
+<div id="buttons">
+    <button id="startBtn">🎮 Jouer</button>
+    <button id="homeBtn">🏠 Accueil</button>
+</div>
+
+<div id="gameArea">
+  <div id="player"></div>
+</div>
+
+<script>
+const player = document.getElementById("player");
+const gameArea = document.getElementById("gameArea");
+const scoreEl = document.getElementById("score");
+const startBtn = document.getElementById("startBtn");
+
+let playerPos = 180;
+let obstacles = [];
+let gameInterval, obstacleInterval, scoreInterval;
+let gameStarted = false;
+let time = 0;
+let speed = 2;
+
+function startGame() {
+  obstacles.forEach(obs => obs.remove());
+  obstacles = [];
+  playerPos = 180;
+  player.style.left = playerPos + "px";
+  time = 0;
+  speed = 2;
+  scoreEl.textContent = `Temps survécu : 0 s`;
+  gameStarted = true;
+
+  clearInterval(scoreInterval);
+  clearInterval(gameInterval);
+  clearInterval(obstacleInterval);
+
+  scoreInterval = setInterval(() => {
+    if (!gameStarted) return;
+    time++;
+    scoreEl.textContent = `Temps survécu : ${time} s`;
+    if (time % 5 === 0) speed += 0.5;
+  }, 1000);
+
+  gameInterval = setInterval(updateObstacles, 20);
+  obstacleInterval = setInterval(createObstacle, 1000);
+  startBtn.disabled = true;
+}
+
+function createObstacle() {
+  const obs = document.createElement("div");
+  obs.classList.add("obstacle");
+  obs.style.left = Math.floor(Math.random() * (gameArea.clientWidth - 40)) + "px";
+  obs.style.top = "0px";
+  gameArea.appendChild(obs);
+  obstacles.push(obs);
+}
+
+function updateObstacles() {
+  obstacles.forEach((obs, index) => {
+    let top = parseFloat(obs.style.top);
+    top += speed;
+    obs.style.top = top + "px";
+    if (top > gameArea.clientHeight) {
+      obs.remove();
+      obstacles.splice(index, 1);
+    }
+    // Collision
+    if (
+      top + 40 > gameArea.clientHeight - 50 &&
+      parseFloat(obs.style.left) + 40 > playerPos &&
+      parseFloat(obs.style.left) < playerPos + 40
+    ) {
+      endGame();
+    }
+  });
+}
+
+function endGame() {
+  gameStarted = false;
+  alert(`💥 Game Over ! Temps survécu : ${time} s`);
+  obstacles.forEach(obs => obs.remove());
+  obstacles = [];
+  clearInterval(gameInterval);
+  clearInterval(obstacleInterval);
+  clearInterval(scoreInterval);
+  startBtn.disabled = false;
+}
+
+document.addEventListener("keydown", (e) => {
+  if (!gameStarted) return;
+  const step = 10;
+  if (e.key === "ArrowLeft") {
+    playerPos = Math.max(0, playerPos - step);
+    player.style.left = playerPos + "px";
+  }
+  if (e.key === "ArrowRight") {
+    playerPos = Math.min(gameArea.clientWidth - 40, playerPos + step);
+    player.style.left = playerPos + "px";
+  }
+});
+
+startBtn.addEventListener("click", startGame);
+
+// Boutons
+startBtn.addEventListener("click", startGame);
+homeBtn.addEventListener("click", () => {
+    window.location.href = "accueil.html" // 🔹 mets ici le lien de ta page d'accueil
+});
+</script>
+
+</script>
+</body>
+</html>

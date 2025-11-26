@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPSSI Games</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      font-size: 2.6em;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px #00aaff;
+      margin-top: 40px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .parent {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr); /* ✅ 3 colonnes */
+      grid-template-rows: repeat(3, 1fr);    /* ✅ 3 lignes */
+      gap: 20px;
+      width: 85%;
+      max-width: 1100px;
+      background: rgba(15, 25, 50, 0.7);
+      border: 2px solid #00aaff;
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 0 25px rgba(0, 170, 255, 0.3);
+      backdrop-filter: blur(10px);
+      box-sizing: border-box;
+      justify-items: center;  /* centre les box horizontalement */
+      align-items: center;    /* centre les box verticalement */
+    }
+
+    .box {
+      border: 2px solid #00aaff;
+      border-radius: 15px;
+      padding: 15px;
+      width: 90%;
+      height: 150px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .box:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 0 20px #00aaff;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #00c3ff;
+    }
+
+    a {
+      display: inline-block;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(90deg, #007bff, #00c3ff);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      transition: 0.3s;
+    }
+
+    a:hover {
+      background: linear-gradient(90deg, #00c3ff, #007bff);
+      box-shadow: 0 0 15px #00aaff;
+      transform: scale(1.05);
+    }
+
+    /* Responsive (si tu veux garder lisible sur petit écran) */
+    @media (max-width: 1000px) {
+      .parent {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .box{
+        height: 200px;
+      }
+
+    }
+
+    @media (max-width: 768px) {
+      .parent {
+        grid-template-columns: 1fr; /* ✅ une seule colonne sur petit écran */
+        width: 90%;
+        padding: 30px 20px;
+      }
+
+      .box {
+        width: 100%;
+        height: auto;
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 2em;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <h1>🕹️ IPSSI GAMES 🕹️</h1>
+
+  <div class="parent">
+
+    <div class="box">
+      <h2>Pierre Papier Ciseaux</h2>
+      <a href="jeu1.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Puissance 4</h2>
+      <a href="jeu2.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Morpion</h2>
+      <a href="jeu3.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Jeu de Réaction</h2>
+      <a href="jeu4.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Dodge Game</h2>
+      <a href="jeu5.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Snake</h2>
+      <a href="jeu6.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Labyrinthe</h2>
+      <a href="jeu7.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Éviter le Curseur</h2>
+      <a href="jeu8.html">Jouer</a>
+    </div>
+    
+    <div class="box">
+      <h2>Calcul Mental</h2>
+      <a href="jeu9.html">Jouer</a>
+    </div>
+  
+  </div>
+</body>
+</html>
+

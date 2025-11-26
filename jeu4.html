@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Jeu de Réaction</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+
+  body {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background: linear-gradient(135deg, #1a1a2e, #162447, #1f4068);
+    color:#fff;
+  }
+
+  .container {
+    width:520px;
+    background: rgba(0,0,0,0.3);
+    padding:20px 40px;
+    border-radius:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    text-align:center;
+  }
+
+  h1 {
+    font-size:2rem;
+    margin-bottom:15px;
+    text-shadow:0 0 10px rgba(255,255,255,0.3);
+  }
+
+  p {
+    margin-bottom:20px;
+    color:#ddd;
+  }
+
+  #game-box {
+    width:220px;
+    height:220px;
+    margin:20px auto;
+    background-color:#ff595e;
+    border-radius:20px;
+    cursor:pointer;
+    transition: all 0.4s ease;
+  }
+
+  #game-box.ready {
+    background: linear-gradient(135deg,#42e2b8,#38b48b);
+    box-shadow:0 0 25px #42e2b8, 0 0 50px #38b48b;
+    transform: scale(1.05);
+  }
+
+  .controls {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:20px;
+  }
+
+  .controls button {
+    padding:12px 25px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+    font-size:1rem;
+    font-weight:bold;
+    color:#fff;
+    transition: all 0.3s ease;
+  }
+
+  #start-btn {
+    background: linear-gradient(90deg, #f9c74f, #f9844a, #f94144);
+    box-shadow:0 0 15px rgba(249,199,79,0.5);
+  }
+  #start-btn:hover { transform: scale(1.05); box-shadow:0 0 25px rgba(249,199,79,0.8); }
+
+  #home-btn {
+    background: linear-gradient(90deg,#7c4dff,#42a5f5);
+    box-shadow:0 0 15px rgba(124,77,255,0.5);
+  }
+  #home-btn:hover { transform: scale(1.05); box-shadow:0 0 25px rgba(124,77,255,0.8); }
+
+  #timer-box {
+    min-width:120px;
+    text-align:center;
+    padding:10px 15px;
+    background: rgba(255,255,255,0.2);
+    border-radius:10px;
+    font-weight:bold;
+    color:#fff;
+    font-size:1rem;
+  }
+
+  .stats, .leaderboard {
+    margin-top:20px;
+    background: rgba(255,255,255,0.1);
+    padding:12px 15px;
+    border-radius:12px;
+    font-size:15px;
+    color:#fff;
+  }
+
+  .leaderboard h2 {
+    margin-bottom:10px;
+    font-size:1.1rem;
+  }
+
+  .leaderboard ol {
+    padding-left:20px;
+    text-align:left;
+  }
+
+  #message {
+    margin-top:15px;
+    font-size:1.2rem;
+    font-weight:bold;
+    color:#ffcb77;
+  }
+
+  @media (max-width:700px){
+    .container{
+      width: 450px;
+    }
+
+    h1{
+      font-size: 1.8rem;
+    }
+
+    #game-box{
+      height: 150px;
+      width: 150px;
+    }
+
+    .controls button {
+    padding:10px 15px;
+    font-size: 1rem ;
+    }
+
+  }
+
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚡ Jeu de Réaction</h1>
+  <p>Appuie sur <strong>Jouer</strong> puis clique dès que le carré devient vert 💚</p>
+
+  <div id="game-box"></div>
+
+  <div class="controls">
+    <button id="start-btn">🎮 Jouer</button>
+    <button id="home-btn">🏠 Accueil</button>
+    <div id="timer-box">Temps : -- ms</div>
+  </div>
+
+  <div class="stats">
+    <p><strong>Parties jouées :</strong> <span id="games-count">0</span></p>
+    <p><strong>Moyenne :</strong> <span id="average-time">--</span> ms</p>
+  </div>
+
+  <div class="leaderboard">
+    <h2>🏆 Meilleurs temps</h2>
+    <ol id="best-times">
+      <li>--</li>
+      <li>--</li>
+      <li>--</li>
+      <li>--</li>
+      <li>--</li>
+    </ol>
+  </div>
+
+  <p id="message"></p>
+</div>
+
+<script>
+const box = document.getElementById("game-box");
+const message = document.getElementById("message");
+const startBtn = document.getElementById("start-btn");
+const homeBtn = document.getElementById("home-btn");
+const timerBox = document.getElementById("timer-box");
+const gamesCountDisplay = document.getElementById("games-count");
+const averageDisplay = document.getElementById("average-time");
+const bestTimesList = document.getElementById("best-times");
+
+let startTime;
+let timeout;
+let isWaiting = false;
+let canClick = false;
+let times = [];
+
+function startGame() {
+  clearTimeout(timeout);
+  box.classList.remove("ready");
+  box.style.backgroundColor = "#ff595e";
+  message.textContent = "Prépare-toi...";
+  timerBox.textContent = "Temps : -- ms";
+  canClick = false;
+  isWaiting = true;
+
+  const delay = Math.random() * 3000 + 2000;
+
+  timeout = setTimeout(() => {
+    box.classList.add("ready");
+    startTime = Date.now();
+    canClick = true;
+  }, delay);
+}
+
+box.addEventListener("click", () => {
+  if (!isWaiting) {
+    message.textContent = "Clique sur 'Jouer' pour commencer 🎮";
+    return;
+  }
+
+  if (!canClick) {
+    clearTimeout(timeout);
+    message.textContent = "Trop tôt ! 😅 Attends qu’il devienne vert.";
+    box.classList.remove("ready");
+    box.style.backgroundColor = "#ff595e";
+    isWaiting = false;
+    return;
+  }
+
+  const reactionTime = Date.now() - startTime;
+  message.textContent = `👏 Bravo ! Ton temps est de ${reactionTime} ms.`;
+  timerBox.textContent = `Temps : ${reactionTime} ms`;
+
+  isWaiting = false;
+  canClick = false;
+  box.classList.remove("ready");
+  updateStats(reactionTime);
+});
+
+startBtn.addEventListener("click", startGame);
+
+homeBtn.addEventListener("click", () => {
+      window.location.href = "accueil.html" // mettre le chemin de ton accueil
+    });
+
+function updateStats(reactionTime) {
+  times.push(reactionTime);
+  const total = times.reduce((a,b)=>a+b,0);
+  const avg = Math.round(total / times.length);
+
+  gamesCountDisplay.textContent = times.length;
+  averageDisplay.textContent = avg;
+
+  updateLeaderboard();
+}
+
+function updateLeaderboard() {
+  const sorted = [...times].sort((a,b)=>a-b).slice(0,5);
+  bestTimesList.innerHTML = "";
+  for(let i=0;i<5;i++){
+    const li = document.createElement("li");
+    li.textContent = sorted[i]?`${sorted[i]} ms`:"--";
+    bestTimesList.appendChild(li);
+  }
+}
+</script>
+</body>
+</html>
+

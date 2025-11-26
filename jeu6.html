@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake Game - IPSSI</title>
+<style>
+/* === Style global identique à la page d’accueil === */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+  color: #ffffff;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 2.5em;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px #00aaff;
+  margin-bottom: 5px;
+}
+
+#score {
+  font-size: 1.2em;
+  color: #00c3ff;
+}
+
+/* === Zone de jeu === */
+#gameArea {
+  position: relative;
+  width: 400px;
+  height: 400px;
+  background: rgba(15, 25, 50, 0.7);
+  border: 2px solid #00aaff;
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(0, 170, 255, 0.3);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* === Cellules === */
+.cell {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.snake {
+  background: #ff4b4b;
+  box-shadow: 0 0 8px #ff4b4b;
+}
+
+.food {
+  background: #00ff88;
+  box-shadow: 0 0 8px #00ff88;
+}
+
+/* === Boutons === */
+#buttons {
+  display: flex;
+  gap: 15px;
+}
+
+button {
+  background: linear-gradient(90deg, #007bff, #00c3ff);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+button:hover {
+  background: linear-gradient(90deg, #00c3ff, #007bff);
+  box-shadow: 0 0 15px #00aaff;
+  transform: translateY(-3px);
+}
+
+/* === Responsive === */
+@media (max-width: 500px) {
+  #gameArea {
+    width: 90%;
+    height: 350px;
+  }
+  h1 {
+    font-size: 2em;
+  }
+}
+</style>
+</head>
+<body>
+
+<h1>🐍 Snake Game 🐍</h1>
+<p id="score">Score : 0</p>
+
+<div id="buttons">
+  <button id="startBtn">🎮 Jouer</button>
+  <button id="homeBtn">🏠 Accueil</button>
+</div>
+
+<div id="gameArea"></div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const scoreEl = document.getElementById("score");
+const startBtn = document.getElementById("startBtn");
+const homeBtn = document.getElementById("homeBtn");
+
+const gridSize = 20;
+const gridCount = 20;
+let snake, direction, food, score, gameInterval;
+
+function startGame() {
+  clearInterval(gameInterval);
+  gameArea.innerHTML = "";
+  snake = [{x:10, y:10}];
+  direction = {x:1, y:0};
+  score = 0;
+  scoreEl.textContent = `Score : ${score}`;
+  createFood();
+  draw();
+  gameInterval = setInterval(gameLoop, 150);
+  startBtn.disabled = true;
+  startBtn.textContent = "⏸ En cours...";
+}
+
+function createFood() {
+  food = {x: Math.floor(Math.random()*gridCount), y: Math.floor(Math.random()*gridCount)};
+  while (snake.some(seg => seg.x === food.x && seg.y === food.y)) {
+    food = {x: Math.floor(Math.random()*gridCount), y: Math.floor(Math.random()*gridCount)};
+  }
+}
+
+function draw() {
+  gameArea.innerHTML = "";
+  snake.forEach(seg => {
+    const div = document.createElement("div");
+    div.classList.add("cell", "snake");
+    div.style.left = seg.x * gridSize + "px";
+    div.style.top = seg.y * gridSize + "px";
+    gameArea.appendChild(div);
+  });
+  const f = document.createElement("div");
+  f.classList.add("cell", "food");
+  f.style.left = food.x * gridSize + "px";
+  f.style.top = food.y * gridSize + "px";
+  gameArea.appendChild(f);
+}
+
+function gameLoop() {
+  let head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
+
+  // 🔴 Nouvelle règle : si le serpent touche le mur → GAME OVER
+  if (head.x < 0 || head.x >= gridCount || head.y < 0 || head.y >= gridCount) {
+    clearInterval(gameInterval);
+    alert(`💥 Game Over ! Tu as touché le mur 😅\nScore final : ${score}`);
+    startBtn.disabled = false;
+    startBtn.textContent = "🎮 Rejouer";
+    return;
+  }
+
+  // Collision avec soi-même
+  if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+    clearInterval(gameInterval);
+    alert(`💥 Game Over ! Tu t'es mordu 😅\nScore final : ${score}`);
+    startBtn.disabled = false;
+    startBtn.textContent = "🎮 Rejouer";
+    return;
+  }
+
+  snake.unshift(head);
+
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    scoreEl.textContent = `Score : ${score}`;
+    createFood();
+  } else {
+    snake.pop();
+  }
+
+  draw();
+}
+
+// Contrôles clavier
+document.addEventListener("keydown", e => {
+  switch (e.key) {
+    case "ArrowUp": if (direction.y !== 1) direction = {x:0, y:-1}; break;
+    case "ArrowDown": if (direction.y !== -1) direction = {x:0, y:1}; break;
+    case "ArrowLeft": if (direction.x !== 1) direction = {x:-1, y:0}; break;
+    case "ArrowRight": if (direction.x !== -1) direction = {x:1, y:0}; break;
+  }
+});
+
+startBtn.addEventListener("click", startGame);
+homeBtn.addEventListener("click", () => {
+  window.location.href = "accueil.html" // ← lien vers ta page d’accueil
+});
+</script>
+
+</body>
+</html>

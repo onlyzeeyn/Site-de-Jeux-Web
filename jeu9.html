@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcul Mental - IPSSI</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+  color: white;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 450px;
+  background: rgba(15,25,50,0.7);
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(0,170,255,0.3);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+h1 {
+  font-size: 2em;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px #00aaff;
+  margin: 0;
+}
+
+#score, #timer, #question {
+  font-size: 1.2em;
+  color: #00c3ff;
+  margin: 5px 0;
+  text-align: center;
+}
+
+/* Boutons Vrai / Faux */
+#answerButtons {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Bouton Vrai - verre bleu/vert */
+button#trueBtn {
+  flex: 1;
+  padding: 12px 0;
+  font-size: 18px;
+  border-radius: 15px;
+  border: 2px solid rgba(0, 200, 150, 0.6);
+  background: rgba(0, 200, 150, 0.2);
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+  backdrop-filter: blur(5px);
+}
+
+button#trueBtn:hover {
+  background: rgba(0, 200, 150, 0.4);
+  box-shadow: 0 0 10px rgba(0, 200, 150, 0.7);
+  transform: translateY(-2px);
+}
+
+/* Bouton Faux - rouge semi-transparent */
+button#falseBtn {
+  flex: 1;
+  padding: 12px 0;
+  font-size: 18px;
+  border-radius: 15px;
+  border: 2px solid rgba(255, 0, 0, 0.6);
+  background: rgba(255, 0, 0, 0.2);
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+  backdrop-filter: blur(5px);
+}
+
+button#falseBtn:hover {
+  background: rgba(255, 0, 0, 0.4);
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+  transform: translateY(-2px);
+}
+
+/* Boutons Commencer / Accueil */
+#controlButtons {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+
+button.controlBtn {
+  flex: 1;
+  padding: 12px 0;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(90deg, #007bff, #00c3ff);
+  transition: 0.3s;
+}
+
+button.controlBtn:hover {
+  background: linear-gradient(90deg, #00c3ff, #007bff);
+  box-shadow: 0 0 10px #00aaff;
+  transform: translateY(-2px);
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Calcul Mental</h1>
+  <p id="timer">Temps restant : 30s</p>
+  <p id="question">Clique "Commencer" pour débuter</p>
+
+  <div id="answerButtons">
+    <button id="trueBtn" class="answerBtn" disabled>Vrai</button>
+    <button id="falseBtn" class="answerBtn" disabled>Faux</button>
+  </div>
+
+  <p id="score">Score : 0</p>
+
+  <div id="controlButtons">
+    <button id="startBtn" class="controlBtn">🎮 Commencer</button>
+    <button id="homeBtn" class="controlBtn">🏠 Accueil</button>
+  </div>
+</div>
+
+<script>
+let timeLeft = 30;
+let timerInterval = null;
+let score = 0;
+let currentCorrect = null;
+let gameStarted = false;
+
+const timerEl = document.getElementById("timer");
+const questionEl = document.getElementById("question");
+const scoreEl = document.getElementById("score");
+const startBtn = document.getElementById("startBtn");
+const homeBtn = document.getElementById("homeBtn");
+const trueBtn = document.getElementById("trueBtn");
+const falseBtn = document.getElementById("falseBtn");
+
+// Génère un calcul aléatoire
+function generateQuestion() {
+    const a = Math.floor(Math.random() * 10) + 1;
+    const b = Math.floor(Math.random() * 10) + 1;
+    const realAnswer = a * b;
+
+    const isCorrect = Math.random() < 0.5;
+    let displayedAnswer = realAnswer;
+    if (!isCorrect) displayedAnswer += Math.floor(Math.random() * 5) + 1;
+
+    questionEl.textContent = `Combien fait ${a} × ${b} = ${displayedAnswer} ?`;
+    currentCorrect = isCorrect;
+}
+
+// Démarrer le jeu
+function startGame() {
+    score = 0;
+    timeLeft = 30;
+    gameStarted = true;
+    scoreEl.textContent = `Score : 0`;
+    timerEl.textContent = `Temps restant : ${timeLeft}s`;
+    startBtn.disabled = true;
+    trueBtn.disabled = false;
+    falseBtn.disabled = false;
+    generateQuestion();
+
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Temps restant : ${timeLeft}s`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            endGame();
+        }
+    }, 1000);
+}
+
+// Fin du jeu
+function endGame() {
+    gameStarted = false;
+    trueBtn.disabled = true;
+    falseBtn.disabled = true;
+    questionEl.textContent = `⏰ Temps écoulé ! Score final : ${score}`;
+    setTimeout(() => {
+        startBtn.disabled = false;
+    }, 1000);
+}
+
+// Gestion clic Vrai/Faux
+trueBtn.addEventListener("click", () => {
+    if (currentCorrect) score++;
+    scoreEl.textContent = `Score : ${score}`;
+    generateQuestion();
+});
+
+falseBtn.addEventListener("click", () => {
+    if (!currentCorrect) score++;
+    scoreEl.textContent = `Score : ${score}`;
+    generateQuestion();
+});
+
+// Boutons
+startBtn.addEventListener("click", startGame);
+homeBtn.addEventListener("click", ()=>{ window.location.href = "accueil.html" });
+</script>
+
+</body>
+</html>
+
+ 
+ 

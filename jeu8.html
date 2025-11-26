@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Éviter le Curseur - IPSSI</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0a0f1f, #081830, #0f1a40);
+  color: white;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center; /* centre verticalement */
+  overflow-y: auto;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  max-width: 450px;
+  transition: all 0.3s ease;
+}
+
+h1 {
+  font-size: 2.5em;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px #00aaff;
+  margin: 0;
+}
+
+#score, #timer {
+  font-size: 1.2em;
+  color: #00c3ff;
+  margin: 5px 0;
+  text-align: center;
+}
+
+#buttons {
+  display: flex;
+  gap: 15px;
+}
+
+button {
+  background: linear-gradient(90deg, #007bff, #00c3ff);
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: linear-gradient(90deg, #00c3ff, #007bff);
+  box-shadow: 0 0 15px #00aaff;
+  transform: translateY(-3px);
+}
+
+/* Zone de jeu */
+#gameArea {
+  display: none; /* caché au départ */
+  position: relative;
+  width: 400px;
+  height: 400px;
+  background: rgba(15,25,50,0.7);
+  border: 2px solid #00aaff;
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(0,170,255,0.3);
+  backdrop-filter: blur(10px);
+  margin: 15px 0;
+}
+
+/* Bouton à éviter */
+#avoidBtn {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: #ff5252;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  color: white;
+  transition: 0.2s;
+  box-shadow: 0 0 15px #ff5252;
+}
+
+#avoidBtn:hover { background-color: #ff3030; }
+
+@media (max-width:700px){
+  #gameArea{
+    height: 300px;
+    width: 300px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="container" id="container">
+  <h1>Éviter le Curseur</h1>
+  <p id="timer">Temps restant : 20s</p>
+  <p id="score">Score : 0</p>
+
+  <div id="buttons">
+    <button id="startBtn">🎮 Jouer</button>
+    <button id="homeBtn">🏠 Accueil</button>
+  </div>
+
+  <!-- Zone de jeu -->
+  <div id="gameArea">
+    <button id="avoidBtn" style="display:none;">Clique-moi !</button>
+  </div>
+</div>
+
+<script>
+const avoidBtn = document.getElementById("avoidBtn");
+const startBtn = document.getElementById("startBtn");
+const homeBtn = document.getElementById("homeBtn");
+const gameArea = document.getElementById("gameArea");
+const scoreEl = document.getElementById("score");
+const timerEl = document.getElementById("timer");
+
+let score = 0;
+let timeLeft = 20;
+let timerInterval = null;
+let gameStarted = false;
+
+// Position aléatoire du bouton
+function moveButton() {
+    const areaRect = gameArea.getBoundingClientRect();
+    const btnSize = 80;
+    const x = Math.random() * (areaRect.width - btnSize);
+    const y = Math.random() * (areaRect.height - btnSize);
+    avoidBtn.style.left = x + "px";
+    avoidBtn.style.top = y + "px";
+}
+
+// Démarrer le jeu
+function startGame() {
+    score = 0;
+    timeLeft = 20;
+    gameStarted = true;
+    scoreEl.textContent = `Score : ${score}`;
+    timerEl.textContent = `Temps restant : ${timeLeft}s`;
+
+    gameArea.style.display = "block"; // affiche zone de jeu
+    avoidBtn.style.display = "block";
+    moveButton();
+    startBtn.disabled = true;
+
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Temps restant : ${timeLeft}s`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            endGame();
+        }
+    }, 1000);
+}
+
+// Fin du jeu
+function endGame() {
+    gameStarted = false;
+    avoidBtn.style.display = "none";
+    startBtn.disabled = false;
+    gameArea.style.display = "none";
+    timerEl.textContent = `⏰ Temps écoulé ! Score final : ${score}`;
+}
+
+// Clic sur bouton à éviter
+avoidBtn.addEventListener("click", () => {
+    if (!gameStarted) return;
+    score++;
+    scoreEl.textContent = `Score : ${score}`;
+    moveButton();
+});
+
+// Boutons
+startBtn.addEventListener("click", startGame);
+homeBtn.addEventListener("click", ()=>{ window.location.href = "accueil.html" });
+</script>
+
+</body>
+</html>

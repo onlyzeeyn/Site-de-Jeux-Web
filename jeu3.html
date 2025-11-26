@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morpion - Coloré</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif;}
+  body {
+    display:flex; justify-content:center; align-items:center;
+    height:100vh;
+    background: linear-gradient(135deg,#0a0f1f,#081830,#0f1a40);
+    color:#fff;
+  }
+  h1 {
+    text-align:center;
+    margin-bottom:15px;
+    font-size:2.2rem;
+    color:#00c3ff;
+    text-shadow: 0 0 15px #00aaff;
+  }
+  #scoreboard {
+    display:flex; justify-content:center; gap:50px;
+    margin-bottom:20px;
+    font-size:1.2rem;
+    color:#42e2b8;
+  }
+  #game {
+    display:grid;
+    grid-template-columns: repeat(3,100px);
+    grid-template-rows: repeat(3,100px);
+    gap:15px;
+    perspective:800px;
+  }
+  .cell {
+    width:100px; height:100px;
+    background: rgba(255,255,255,0.1);
+    display:flex; justify-content:center; align-items:center;
+    font-size:3rem;
+    cursor:pointer;
+    border-radius:15px;
+    transition: transform 0.3s, background 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+  .cell:hover {
+    transform: rotateY(10deg) scale(1.1);
+    background: rgba(255,255,255,0.2);
+  }
+  .winner {
+    background: linear-gradient(45deg, #42e2b8, #00c3ff);
+    animation: glow 1s infinite alternate;
+    color:#fff;
+  }
+  @keyframes glow {
+    0% {box-shadow: 0 0 10px #42e2b8;}
+    100% {box-shadow: 0 0 30px #00c3ff;}
+  }
+  #message {
+    margin-top:20px;
+    text-align:center;
+    font-size:1.5rem;
+    text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+  }
+  .buttons {
+    margin-top:15px;
+    display:flex;
+    justify-content:center;
+    gap:15px;
+  }
+  .btn {
+    padding:10px 20px;
+    font-size:1rem;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+    color:#fff;
+    transition: all 0.3s ease;
+  }
+  .btn-replay { background: linear-gradient(90deg,#f9c74f,#f9844a,#f94144); }
+  .btn-replay:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(249,199,79,0.8); }
+  .btn-home { background: linear-gradient(90deg,#42e2b8,#00c3ff,#007bff); }
+  .btn-home:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(0,195,255,0.8); }
+</style>
+</head>
+<body>
+<div>
+  <h1>Morpion</h1>
+  <div id="scoreboard">
+    <div>Joueur: <span id="playerScore">0</span></div>
+    <div>Ordinateur: <span id="botScore">0</span></div>
+  </div>
+  <div id="game"></div>
+  <div id="message"></div>
+  <div class="buttons">
+    <button id="reset" class="btn btn-replay">🎮 Rejouer</button>
+    <button id="home" class="btn btn-home">🏠 Retour à l'accueil</button>
+  </div>
+</div>
+
+<script>
+const gameEl = document.getElementById('game');
+const messageEl = document.getElementById('message');
+const resetBtn = document.getElementById('reset');
+const homeBtn = document.getElementById('home');
+const playerScoreEl = document.getElementById('playerScore');
+const botScoreEl = document.getElementById('botScore');
+
+// 🟢 Ajout : demander le pseudo du joueur
+let playerName = prompt("Entre ton nom de joueur :");
+if (!playerName || playerName.trim() === "") playerName = "Joueur";
+
+// 🟢 Remplacer le texte "Joueur" par le pseudo dans la scoreboard
+document.querySelector('#scoreboard div').innerHTML = `${playerName}: <span id="playerScore">0</span>`;
+
+// 🟢 Re-sélectionner les éléments après la modification
+const updatedPlayerScoreEl = document.getElementById('playerScore');
+
+let board = Array(9).fill(null);
+const human = 'X';
+const bot = 'O';
+let playerScore = 0;
+let botScore = 0;
+
+const winningCombos = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+function createBoard() {
+  gameEl.innerHTML = '';
+  board.forEach((cell,i)=>{
+    const cellEl = document.createElement('div');
+    cellEl.classList.add('cell');
+    cellEl.dataset.index = i;
+    cellEl.addEventListener('click', handleClick);
+    cellEl.textContent = cell || '';
+    gameEl.appendChild(cellEl);
+  });
+}
+
+function handleClick(e) {
+  const idx = e.target.dataset.index;
+  if(board[idx] || checkWinner()) return;
+  makeMove(idx, human);
+  if(!checkWinner()) setTimeout(botMove, 300);
+}
+
+function makeMove(idx, player) {
+  board[idx] = player;
+  gameEl.children[idx].textContent = player;
+  const winner = checkWinner();
+  if(winner) {
+    if(winner === human) {
+      playerScore++;
+      updatedPlayerScoreEl.textContent = playerScore;
+      messageEl.textContent = `${playerName} a gagné ! 🎉`;
+    } else if(winner === bot) {
+      botScore++;
+      botScoreEl.textContent = botScore;
+      messageEl.textContent = "L'ordinateur a gagné ! 🤖";
+    } else {
+      messageEl.textContent = "Égalité ! 🤝";
+    }
+    if(winner !== 'Égalité') highlightWinner(winner);
+  }
+}
+
+function checkWinner() {
+  for(const combo of winningCombos){
+    const [a,b,c] = combo;
+    if(board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+  }
+  return board.every(cell => cell) ? 'Égalité' : null;
+}
+
+function highlightWinner(player){
+  winningCombos.forEach(combo=>{
+    const [a,b,c]=combo;
+    if(board[a]===player && board[b]===player && board[c]===player){
+      [a,b,c].forEach(i=>gameEl.children[i].classList.add('winner'));
+    }
+  });
+}
+
+function botMove() {
+  let move = findBestMove(bot);
+  if(move===null) move = findBestMove(human);
+  if(move===null){
+    const available = board.map((v,i)=>v===null?i:null).filter(v=>v!==null);
+    move = available[Math.floor(Math.random()*available.length)];
+  }
+  if(move!==null) makeMove(move, bot);
+}
+
+function findBestMove(player) {
+  for(const combo of winningCombos){
+    const [a,b,c]=combo;
+    const vals = [board[a],board[b],board[c]];
+    if(vals.filter(v=>v===player).length===2 && vals.includes(null)){
+      return combo[vals.indexOf(null)];
+    }
+  }
+  return null;
+}
+
+resetBtn.addEventListener('click', ()=>{
+  board = Array(9).fill(null);
+  messageEl.textContent='';
+  createBoard();
+});
+
+homeBtn.addEventListener('click', ()=>{
+  window.location.href = "accueil.html"; // chemin vers la page d'accueil
+});
+
+createBoard();
+</script>
+
+</body>
+</html>
